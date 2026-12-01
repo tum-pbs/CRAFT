@@ -3,6 +3,12 @@
 <h4 align="center"><a href="https://iziqi.github.io/">Ziqi Wang</a>, <a href="https://qiauil.github.io/">Qiang Liu</a>, and <a href="https://ge.in.tum.de/about/n-thuerey/">Nils Thuerey</a></h4>
 
 <p align="center">
+  <a href="https://neurips.cc/virtual/2026/loc/paris/poster/152651">
+    <img src="https://img.shields.io/badge/NeurIPS-2026-5B3F91" alt="CRAFT at NeurIPS 2026"/>
+  </a>
+  <a href="https://iziqi.github.io/assets/images/publications/poster_CRAFT.pdf">
+    <img src="https://img.shields.io/badge/Poster-PDF-6C757D" alt="CRAFT poster PDF"/>
+  </a>
   <a href="https://arxiv.org/abs/2605.21317">
     <img src="https://img.shields.io/badge/arXiv-2605.21317-b31b1b?logo=arxiv" alt="Read on arXiv"/>
   </a>
