@@ -26,7 +26,7 @@ E: 1 # number of local epochs
 
 # Other parameters
 save_freq: 25 # evaluate and save results every save_freq rounds
-device: cuda # cuda or cpu or mps
+device: cuda # prefer CUDA; choose cpu or mps explicitly
 plot: 1 # plot or not
 results_root: null # default to ./results under the code root
-dataset_root: null # defaults to ./dataset under the code root
+dataset_root: null # defaults to the Hugging Face dataset cache

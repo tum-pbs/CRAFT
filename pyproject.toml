@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "craft"
+version = "0.1.0"
+description = "CRAFT: Conflict-Resolved Aggregation for Federated Training"
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "flwr[simulation]==1.45.0",
+    "flwr-datasets[vision]==0.6.1",
+    "datasets==4.8.5",
+    "numpy==2.5.5",
+    "torch==2.7.1",
+    "torchvision==0.22.1",
+    "omegaconf==2.3.0",
+    "PyYAML>=6,<7",
+    "matplotlib>=3.8,<4",
+    "tomli-w>=1,<2",
+]
+
+[tool.setuptools]
+packages = ["craft"]
+
+[tool.flwr.app]
+publisher = "tum-pbs"
+fab-include = ["/craft/**/*.py", "/conf/*.toml", "/README.md", "/LICENSE"]
+
+[tool.flwr.app.components]
+serverapp = "craft.server_app:app"
+clientapp = "craft.client_app:app"
+
+[tool.flwr.app.config]
+dataset = "cifar10"
+model = "auto"
+device = "auto"
+num-server-rounds = 500
+num-clients = 1000
+active-clients = 100
+partition = "dir"
+balance = false
+alpha = 0.1
+seed = 77
+client-lr = 0.01
+server-lr = 0.1
+lr-decay = 0.999
+local-epochs = 1
+batch-size = 20
+eval-every = 25
+eval-merged-batch-size = 1024
+dataset-root = ""
+femnist-min-samples = 0
+femnist-max-samples = 500
+input-shape = ""
+input-dim = 0
+hidden-dim = 200
+ignore-head = false
+output-dir = ""
+plot = true

@@ -2,57 +2,49 @@
 
 from __future__ import annotations
 
-import copy
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 import torch
 
-from utils.utils import apply_model_state
+# Pylint cannot infer callability for PyTorch's compiled linalg functions.
+# pylint: disable=not-callable
 
-StateDict = Dict[str, torch.Tensor]
+StateDict = dict[str, torch.Tensor]
 
 
 class CRAFT:
     """CRAFT aggregation with layerwise conflict mitigation."""
 
-    def __init__(self, cfg, model: torch.nn.Module):
+    def __init__(self, model: torch.nn.Module, server_lr: float) -> None:
         """Initialize CRAFT state reused across communication rounds."""
-        self.cfg = cfg
-        self.reference_state = copy.deepcopy(model.state_dict())
-        self.server_step_size = float(getattr(cfg, "server_lr", 1.0))
-        self.state_specs: List[_StateTensorSpec] = []
-        self.flat_update_size = 0
-        self.previous_aggregate_update: Optional[torch.Tensor] = None
+        self.server_step_size = server_lr
+        # Cache the flattening layout once for this model architecture.
+        self.state_specs = [
+            _StateTensorSpec(name, tuple(tensor.shape), tensor.numel())
+            for name, tensor in model.state_dict().items()
+        ]
+        self.flat_update_size = sum(spec.numel for spec in self.state_specs)
+        self.previous_aggregate_update: torch.Tensor | None = None
         self.layer_group_slices = self._build_layer_group_slices(model)
 
-    def aggregate(self, server, res_clients: dict) -> None:
-        """Aggregate selected client states and update the server model."""
-        selected_client_ids = self._resolve_selected_client_ids(server.cfg.m, res_clients)
-        current_state = server.state
-        client_state_by_id = res_clients["models"]
-        device = next(server.model.parameters()).device
-
-        client_update_matrix = self._stack_client_updates(
-            client_state_by_id=client_state_by_id,
-            current_state=current_state,
-            selected_client_ids=selected_client_ids,
-            device=device,
+    def aggregate(
+        self,
+        current_state: StateDict,
+        client_states: Sequence[StateDict],
+        sample_counts: list[int],
+    ) -> StateDict:
+        """Compute the next global state from successful, ordered Flower replies."""
+        device = next(iter(current_state.values())).device
+        updates = torch.stack(
+            [
+                self._client_update_vector(state, current_state, device)
+                for state in client_states
+            ]
         )
-        selected_client_weights = self._make_selected_client_weights(
-            all_client_weights=server.cfg.rho,
-            selected_client_ids=selected_client_ids,
-            like=client_update_matrix,
-        )
-
-        aggregate_update = self._compute_layerwise_craft_update(
-            client_update_matrix=client_update_matrix,
-            selected_client_weights=selected_client_weights,
-        )
-        next_state = self._apply_server_update(current_state, aggregate_update)
-
-        apply_model_state(server.model, next_state)
-        server.state = server.model.state_dict()
+        weights = self._normalize_client_weights(updates.new_tensor(sample_counts))
+        direction = self._compute_layerwise_craft_update(updates, weights)
+        return self._apply_server_update(current_state, direction)
 
     def _compute_layerwise_craft_update(
         self,
@@ -82,7 +74,7 @@ class CRAFT:
         self,
         layer_client_updates: torch.Tensor,
         selected_client_weights: torch.Tensor,
-        previous_layer_update: Optional[torch.Tensor],
+        previous_layer_update: torch.Tensor | None,
     ) -> torch.Tensor:
         """
         Solve the CRAFT projection problem for one layer group.
@@ -123,9 +115,12 @@ class CRAFT:
             like=layer_client_updates,
         )
 
-        projection_residual = usable_client_weights - update_directions @ reference_direction
+        projection_residual = (
+            usable_client_weights - update_directions @ reference_direction
+        )
         layer_update = (
-            reference_direction + torch.linalg.pinv(update_directions) @ projection_residual
+            reference_direction
+            + torch.linalg.pinv(update_directions) @ projection_residual
         )
 
         if torch.linalg.vector_norm(layer_update) <= 0:
@@ -134,7 +129,7 @@ class CRAFT:
 
     def _normalized_reference_direction(
         self,
-        previous_layer_update: Optional[torch.Tensor],
+        previous_layer_update: torch.Tensor | None,
         layer_width: int,
         like: torch.Tensor,
     ) -> torch.Tensor:
@@ -142,7 +137,9 @@ class CRAFT:
         if previous_layer_update is None:
             return like.new_zeros(layer_width)
 
-        previous_layer_update = previous_layer_update.to(device=like.device, dtype=like.dtype)
+        previous_layer_update = previous_layer_update.to(
+            device=like.device, dtype=like.dtype
+        )
         if previous_layer_update.numel() != layer_width:
             raise ValueError(
                 "Previous layer update has incompatible width: "
@@ -171,53 +168,17 @@ class CRAFT:
         }
         cursor = 0
         for spec in self.state_specs:
-            update_block = aggregate_update[cursor : cursor + spec.numel].view(spec.shape)
+            update_block = aggregate_update[cursor : cursor + spec.numel].view(
+                spec.shape
+            )
             cursor += spec.numel
 
             target_tensor = current_state[spec.name]
-            scaled_update = (self.server_step_size * update_block).to(target_tensor.device)
+            scaled_update = (self.server_step_size * update_block).to(
+                target_tensor.device
+            )
             next_state[spec.name] = target_tensor - scaled_update
         return next_state
-
-    @staticmethod
-    def _resolve_selected_client_ids(num_clients: int, res_clients: dict) -> List[int]:
-        """Return selected client IDs; use all clients only when the key is absent."""
-        raw_client_ids = res_clients.get("selected_clients")
-        if raw_client_ids is None:
-            raw_client_ids = range(num_clients)
-
-        selected_client_ids = [int(client_id) for client_id in raw_client_ids]
-        if not selected_client_ids:
-            raise ValueError("CRAFT aggregation requires at least one selected client.")
-        return selected_client_ids
-
-    def _stack_client_updates(
-        self,
-        client_state_by_id: Dict[int, StateDict],
-        current_state: StateDict,
-        selected_client_ids: Iterable[int],
-        device: torch.device,
-    ) -> torch.Tensor:
-        """
-        Build one flattened update row per selected client.
-
-        For client i, the row is:
-            vec(theta_t - theta_i^{t,K_i})
-        """
-        selected_client_ids = list(selected_client_ids)
-        missing_client_ids = [
-            client_id for client_id in selected_client_ids if client_id not in client_state_by_id
-        ]
-        if missing_client_ids:
-            raise KeyError(f"Missing local model states for clients: {missing_client_ids}")
-
-        return torch.stack(
-            [
-                self._client_update_vector(client_state_by_id[client_id], current_state, device)
-                for client_id in selected_client_ids
-            ],
-            dim=0,
-        )
 
     def _client_update_vector(
         self,
@@ -232,18 +193,6 @@ class CRAFT:
             client_tensor = client_state[spec.name].to(device)
             chunks.append((global_tensor - client_tensor).reshape(-1))
         return torch.cat(chunks)
-
-    def _make_selected_client_weights(
-        self,
-        all_client_weights: Sequence[float],
-        selected_client_ids: Sequence[int],
-        like: torch.Tensor,
-    ) -> torch.Tensor:
-        """Build normalized data-ratio weights for selected clients."""
-        raw_weights = like.new_tensor(
-            [float(all_client_weights[client_id]) for client_id in selected_client_ids]
-        )
-        return self._normalize_client_weights(raw_weights)
 
     @staticmethod
     def _normalize_client_weights(weights: torch.Tensor) -> torch.Tensor:
@@ -260,43 +209,30 @@ class CRAFT:
             return torch.full_like(weights, 1.0 / weights.numel())
         return weights / total_weight
 
-    def _build_layer_group_slices(self, model: torch.nn.Module) -> List[slice]:
+    def _build_layer_group_slices(self, model: torch.nn.Module) -> list[slice]:
         """Build contiguous flattened slices for CRAFT layer groups."""
-        self._refresh_state_specs()
         normalization_owner_by_module = self._map_norm_to_previous_conv(model)
-        layer_group_slices = self._build_contiguous_layer_slices(normalization_owner_by_module)
+        layer_group_slices = self._build_contiguous_layer_slices(
+            normalization_owner_by_module
+        )
         if not layer_group_slices:
             raise ValueError("CRAFT could not build any layer group slices.")
         return layer_group_slices
 
-    def _refresh_state_specs(self) -> None:
-        """Refresh state-tensor metadata in flattening order."""
-        self.state_specs = []
-        self.flat_update_size = 0
-        for name, tensor in self.reference_state.items():
-            spec = _StateTensorSpec(
-                name=name,
-                shape=tuple(tensor.shape),
-                numel=tensor.numel(),
-            )
-            self.state_specs.append(spec)
-            self.flat_update_size += spec.numel
-
-        if not self.state_specs:
-            raise ValueError("CRAFT requires at least one state tensor.")
-
     def _build_contiguous_layer_slices(
         self,
-        normalization_owner_by_module: Dict[str, str],
-    ) -> List[slice]:
+        normalization_owner_by_module: dict[str, str],
+    ) -> list[slice]:
         """Group adjacent flattened tensors by their CRAFT layer-group key."""
-        layer_group_slices: List[slice] = []
+        layer_group_slices: list[slice] = []
         offset = 0
         current_group_start = 0
-        current_group_key: Optional[str] = None
+        current_group_key: str | None = None
 
         for spec in self.state_specs:
-            next_group_key = self._layer_group_key(spec.name, normalization_owner_by_module)
+            next_group_key = self._layer_group_key(
+                spec.name, normalization_owner_by_module
+            )
             if current_group_key is None:
                 current_group_key = next_group_key
                 current_group_start = offset
@@ -313,7 +249,7 @@ class CRAFT:
     def _layer_group_key(
         self,
         state_name: str,
-        normalization_owner_by_module: Dict[str, str],
+        normalization_owner_by_module: dict[str, str],
     ) -> str:
         """Return the layer-group key for a flattened state tensor."""
         if state_name.endswith((".weight", ".bias")):
@@ -321,16 +257,16 @@ class CRAFT:
             return normalization_owner_by_module.get(module_key, module_key)
         return state_name
 
-    def _map_norm_to_previous_conv(self, model: torch.nn.Module) -> Dict[str, str]:
+    def _map_norm_to_previous_conv(self, model: torch.nn.Module) -> dict[str, str]:
         """Map normalization modules to the preceding convolution in the same block."""
         norm_types = (torch.nn.GroupNorm, torch.nn.LayerNorm)
-        normalization_owner_by_module: Dict[str, str] = {}
+        normalization_owner_by_module: dict[str, str] = {}
 
         def walk(module: torch.nn.Module, prefix: str = "") -> None:
-            previous_conv_name: Optional[str] = None
+            previous_conv_name: str | None = None
             for child_name, child in module.named_children():
                 full_name = f"{prefix}.{child_name}" if prefix else child_name
-                if isinstance(child, torch.nn.modules.conv._ConvNd):
+                if isinstance(child, torch.nn.Conv2d):
                     previous_conv_name = full_name
                 elif isinstance(child, norm_types) and previous_conv_name is not None:
                     normalization_owner_by_module[full_name] = previous_conv_name
@@ -345,5 +281,5 @@ class _StateTensorSpec:
     """Metadata for flattening and restoring one state tensor."""
 
     name: str
-    shape: Tuple[int, ...]
+    shape: tuple[int, ...]
     numel: int

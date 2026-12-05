@@ -21,13 +21,25 @@ def args_parser(cfg_file="config.yaml"):
     args.add_argument("--dataset", type=str, help="name of the dataset")
     args.add_argument("--m", type=int, help="number of users")
     args.add_argument("--frac", type=float, help="active clients per round")
-    args.add_argument("--partition", type=str, help="data partition: iid or dir (dirichlet)")
-    args.add_argument("--dir_alpha", type=float, help="Dirichlet alpha for non-iid splits")
+    args.add_argument(
+        "--partition", type=str, help="data partition: iid or dir (dirichlet)"
+    )
+    args.add_argument(
+        "--dir_alpha", type=float, help="Dirichlet alpha for non-iid splits"
+    )
     args.add_argument("--balance", type=str2bool, help="balance dataset separation")
     args.add_argument("--model", type=str, help="name of the model")
+    args.add_argument(
+        "--device", choices=("auto", "cpu", "cuda", "mps"), help="training device"
+    )
+    args.add_argument(
+        "--results_root", type=str, help="base path for experiment results"
+    )
     args.add_argument("--tag", type=str, help="tag for saving")
     args.add_argument("--debug", type=str2bool, help="debug mode")
-    args.add_argument("--dir", type=str, default="cfgs", help="Directory for repeat cfg files")
+    args.add_argument(
+        "--dir", type=str, default="cfgs", help="Directory for repeat cfg files"
+    )
     args.add_argument("--jobid", type=int, default=0, help="Cluster job ID")
 
     args = args.parse_args()
