@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="872" height="126" viewBox="945 833 436 63" role="img" aria-labelledby="title description" font-family="Liberation Sans,Arial,sans-serif">
+  <title id="title">10. Broader perspective</title>
+  <desc id="description">Potential applications include PINN training, multimodal LLM training, domain generalization, multi-task learning, multi-objective reinforcement learning, and continual learning.</desc>
+  <defs />
+  <rect x="945.5" y="833.5" width="435" height="62" rx="6" fill="#e9f4ed" stroke="#c6d9ce" />
+  <g>
+    <circle cx="957" cy="847" r="8.6" fill="#34665b" id="circle5946" />
+    <text x="957" y="851" font-size="11.2" fill="white" font-weight="bold" text-anchor="middle" id="text5947">10</text>
+    <text x="971" y="852.59998" font-size="18px" fill="#34665b" font-weight="bold" text-anchor="start" id="text5948">Broader perspective<tspan dx="7" font-size="12px" font-weight="normal" id="tspan5947">Resolve conflicts and preserve progress.</tspan>
+    </text>
+  </g>
+  <line x1="956" y1="877.5" x2="1370" y2="877.5" stroke="#c6d9ce" stroke-width="0.75" id="line5948" />
+  <line x1="1094" y1="860.5" x2="1094" y2="893.5" stroke="#c6d9ce" stroke-width="0.75" id="line5949" />
+  <line x1="1232" y1="860.5" x2="1232" y2="893.5" stroke="#c6d9ce" stroke-width="0.75" id="line5950" />
+  <text x="1025" y="872" font-size="10.5" fill="#34665b" font-weight="bold" text-anchor="middle" id="text5950">PINNs training</text>
+  <text x="1163" y="872" font-size="10.5" fill="#34665b" font-weight="bold" text-anchor="middle" id="text5951">Multimodal LLM training</text>
+  <text x="1301" y="872" font-size="10.5" fill="#34665b" font-weight="bold" text-anchor="middle" id="text5952">Domain generalization</text>
+  <text x="1025" y="889" font-size="10.5" fill="#34665b" font-weight="bold" text-anchor="middle" id="text5953">Multi-task learning</text>
+  <text x="1163" y="889" font-size="10.5" fill="#34665b" font-weight="bold" text-anchor="middle" id="text5954">Multi-objective RL</text>
+  <text x="1301" y="889" font-size="10.5" fill="#34665b" font-weight="bold" text-anchor="middle" id="text5955">Continual learning</text>
+</svg>

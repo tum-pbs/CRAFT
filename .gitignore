@@ -1,4 +1,8 @@
 *.pyc
 *.pkl
+*.fab
+*.egg-info/
+/.venv/
+/build/
 /results
 /dataset

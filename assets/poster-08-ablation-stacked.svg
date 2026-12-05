@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="584" height="496" viewBox="0 0 292 248" role="img" aria-labelledby="title description" font-family="Liberation Sans,Arial,sans-serif">
+  <title id="title">8. Ablation of CRAFT components</title>
+  <desc id="description">CIFAR-10 and CIFAR-100 ablations for the reference and layer-wise adaptation, at three participation levels.</desc>
+  <defs />
+  <rect x="0.5" y="0.5" width="291" height="247" rx="6" fill="#f8f5ef" stroke="#d8cbb8" />
+  <g transform="translate(-940 -581)">
+    <circle cx="957" cy="598" r="8.6" fill="#92551c" id="circle5892" />
+    <text x="957" y="602" font-size="11.2" fill="white" font-weight="bold" text-anchor="middle" id="text5892">8</text>
+    <text x="971" y="603.6" font-size="16" fill="#92551c" font-weight="bold" text-anchor="start" id="text5893">Ablation of CRAFT components</text>
+  </g>
+  <text x="14" y="37" font-size="10.5" fill="#40576a" font-weight="normal" text-anchor="start" id="text5894">1,000 clients · m active per round</text>
+  <text x="14" y="55" font-size="10.5" fill="#142b3b" font-weight="bold" text-anchor="start" id="text5895">CIFAR-10</text>
+  <text x="14" y="70" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="start" id="text5897-7">Method</text>
+  <text x="158" y="70" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5898">m=10</text>
+  <text x="211" y="70" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5899">m=50</text>
+  <text x="263" y="70" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5900">m=100</text>
+  <line x1="12" y1="74" x2="280" y2="74" stroke="#d8cbb8" stroke-width="0.8" />
+  <text x="14" y="86" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="start" id="text5904-0-0-0">FedAvg</text>
+  <text x="158" y="86" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5905-0-0-1">0.260</text>
+  <text x="211" y="86" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5906-0-0-2">0.337</text>
+  <text x="263" y="86" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5907-0-0-3">0.356</text>
+  <text x="14" y="99" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="start" id="text5911-0-1-0">ConFIG</text>
+  <text x="158" y="99" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5912-0-1-1">0.300</text>
+  <text x="211" y="99" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5913-0-1-2">0.545</text>
+  <text x="263" y="99" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5914-0-1-3">0.525</text>
+  <text x="14" y="112" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="start" id="text5918-0-2-0">CRAFT w/o layer-wise</text>
+  <text x="158" y="112" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5919-0-2-1">0.361</text>
+  <text x="211" y="112" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5920-0-2-2">0.613</text>
+  <text x="263" y="112" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5921-0-2-3">0.462</text>
+  <text x="14" y="125" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="start" id="text5925-0-3-0">CRAFT w/o reference</text>
+  <text x="158" y="125" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5926-0-3-1">0.297</text>
+  <text x="211" y="125" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5927-0-3-2">0.609</text>
+  <text x="263" y="125" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5928-0-3-3">0.698</text>
+  <text x="14" y="138" font-size="10.5" fill="#142b3b" font-weight="bold" text-anchor="start" id="text5932-0-4-0">CRAFT</text>
+  <text x="158" y="138" font-size="10.5" fill="#142b3b" font-weight="bold" text-anchor="middle" id="text5933-0-4-1">0.417</text>
+  <text x="211" y="138" font-size="10.5" fill="#142b3b" font-weight="bold" text-anchor="middle" id="text5934-0-4-2">0.731</text>
+  <text x="263" y="138" font-size="10.5" fill="#142b3b" font-weight="bold" text-anchor="middle" id="text5935-0-4-3">0.806</text>
+  <line x1="12" y1="143" x2="280" y2="143" stroke="#d8cbb8" stroke-width="0.8" />
+  <text x="14" y="154" font-size="10.5" fill="#142b3b" font-weight="bold" text-anchor="start" id="text5896">CIFAR-100</text>
+  <text x="14" y="169" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="start" id="text5897-34">Method</text>
+  <text x="158" y="169" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5901">m=10</text>
+  <text x="211" y="169" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5902">m=50</text>
+  <text x="263" y="169" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5903">m=100</text>
+  <line x1="12" y1="173" x2="280" y2="173" stroke="#d8cbb8" stroke-width="0.8" />
+  <text x="14" y="185" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="start" id="text5904-1-0-0">FedAvg</text>
+  <text x="158" y="185" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5908-1-0-1">0.092</text>
+  <text x="211" y="185" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5909-1-0-2">0.117</text>
+  <text x="263" y="185" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5910-1-0-3">0.122</text>
+  <text x="14" y="198" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="start" id="text5911-1-1-0">ConFIG</text>
+  <text x="158" y="198" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5915-1-1-1">0.090</text>
+  <text x="211" y="198" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5916-1-1-2">0.167</text>
+  <text x="263" y="198" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5917-1-1-3">0.208</text>
+  <text x="14" y="211" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="start" id="text5918-1-2-0">CRAFT w/o layer-wise</text>
+  <text x="158" y="211" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5922-1-2-1">0.133</text>
+  <text x="211" y="211" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5923-1-2-2">0.189</text>
+  <text x="263" y="211" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5924-1-2-3">0.152</text>
+  <text x="14" y="224" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="start" id="text5925-1-3-0">CRAFT w/o reference</text>
+  <text x="158" y="224" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5929-1-3-1">0.098</text>
+  <text x="211" y="224" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5930-1-3-2">0.206</text>
+  <text x="263" y="224" font-size="10.5" fill="#142b3b" font-weight="normal" text-anchor="middle" id="text5931-1-3-3">0.292</text>
+  <text x="14" y="237" font-size="10.5" fill="#142b3b" font-weight="bold" text-anchor="start" id="text5932-1-4-0">CRAFT</text>
+  <text x="158" y="237" font-size="10.5" fill="#142b3b" font-weight="bold" text-anchor="middle" id="text5936-1-4-1">0.188</text>
+  <text x="211" y="237" font-size="10.5" fill="#142b3b" font-weight="bold" text-anchor="middle" id="text5937-1-4-2">0.391</text>
+  <text x="263" y="237" font-size="10.5" fill="#142b3b" font-weight="bold" text-anchor="middle" id="text5938-1-4-3">0.398</text>
+  <line x1="12" y1="242" x2="280" y2="242" stroke="#d8cbb8" stroke-width="0.8" />
+</svg>
